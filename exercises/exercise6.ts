@@ -44,9 +44,9 @@ function isOpen(restaurant: Restaurant, currentHour: Hour): boolean {
 }
 
 export function exercise6_TemporalLogicError() {
-  console.log("\n⏰ Exercise 6: Temporal Logic Error\n");
+  console.log("\n Exercise 6: Temporal Logic Error\n");
 
-  // ❌ Case 1: Overnight logic failure (fixed now)
+  // Case 1: Overnight logic failure (fixed now)
   try {
     const restaurant: Restaurant = {
       name: "Joe's Diner",
@@ -66,7 +66,7 @@ export function exercise6_TemporalLogicError() {
     });
   }
 
-  // ❌ Case 2: Invalid hours
+  //  Case 2: Invalid hours
   try {
     const restaurant: Restaurant = {
       name: "Broken Cafe",
@@ -83,7 +83,7 @@ export function exercise6_TemporalLogicError() {
     });
   }
 
-  // ✅ Case 3: Valid normal hours
+  //  Case 3: Valid normal hours
   try {
     const restaurant: Restaurant = {
       name: "Day Cafe",

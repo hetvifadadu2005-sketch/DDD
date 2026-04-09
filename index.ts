@@ -5,16 +5,16 @@ import { exercise2_PrimitiveQuantity } from "./exercises/exercise2.js";
 import { exercise3_StringConfusion } from "./exercises/exercise3.js";
 import { exercise4_BusinessRuleViolation } from "./exercises/exercise4.js";
 import { exercise5_IdentityCrisis } from "./exercises/exercise5.js";
-import { exercise6_TemporalLogic } from "./exercises/exercise6.js";
+import { exercise6_TemporalLogicError } from "./exercises/exercise6.js";
 import { exercise7_CurrencyConfusion } from "./exercises/exercise7.js";
-import { exercise8_EmailValidation } from "./exercises/exercise8.js";
+import { exercise8_EmailValidationGap } from "./exercises/exercise8.js";
 
 //============================================================================
 // MAIN CLI INTERFACE
 // ============================================================================
 
 async function runExercises() {
-  console.log("🍽️  Domain-Driven Design: Restaurant Domain Exercises");
+  console.log("  Domain-Driven Design: Restaurant Domain Exercises");
   console.log("=".repeat(60));
   console.log("\nThese exercises demonstrate SILENT ERRORS that TypeScript");
   console.log("doesn't catch when we use primitive types.\n");
@@ -33,8 +33,7 @@ async function runExercises() {
     });
   };
 
-  // Let user trigger each exercise
-  console.log("\n📋 Available Exercises:");
+  console.log("\n Available Exercises:");
   console.log("1. Primitive Price Problem");
   console.log("2. Primitive Quantity Disaster");
   console.log("3. String Confusion (Email/Phone/Name)");
@@ -56,52 +55,64 @@ async function runExercises() {
         exercise1_PrimitivePrice();
         console.log("✅ Exercise 1 completed. Check the log file!\n");
         break;
+
       case "2":
         exercise2_PrimitiveQuantity();
         console.log("✅ Exercise 2 completed. Check the log file!\n");
         break;
+
       case "3":
         exercise3_StringConfusion();
         console.log("✅ Exercise 3 completed. Check the log file!\n");
         break;
+
       case "4":
         exercise4_BusinessRuleViolation();
         console.log("✅ Exercise 4 completed. Check the log file!\n");
         break;
+
       case "5":
         exercise5_IdentityCrisis();
         console.log("✅ Exercise 5 completed. Check the log file!\n");
         break;
+
       case "6":
-        exercise6_TemporalLogic();
+        exercise6_TemporalLogicError();
         console.log("✅ Exercise 6 completed. Check the log file!\n");
         break;
+
       case "7":
         exercise7_CurrencyConfusion();
         console.log("✅ Exercise 7 completed. Check the log file!\n");
         break;
+
       case "8":
-        exercise8_EmailValidation();
+        exercise8_EmailValidationGap();
         console.log("✅ Exercise 8 completed. Check the log file!\n");
         break;
+
       case "9":
-        console.log("\n🔄 Running all exercises...\n");
+        console.log("\n Running all exercises...\n");
+
         exercise1_PrimitivePrice();
         exercise2_PrimitiveQuantity();
         exercise3_StringConfusion();
         exercise4_BusinessRuleViolation();
         exercise5_IdentityCrisis();
-        exercise6_TemporalLogic();
+        exercise6_TemporalLogicError(); //  FIXED HERE
         exercise7_CurrencyConfusion();
-        exercise8_EmailValidation();
-        console.log("✅ All exercises completed. Check the log file!\n");
+        exercise8_EmailValidationGap();
+
+        console.log(" All exercises completed. Check the log file!\n");
         break;
+
       case "0":
         running = false;
-        console.log("\n👋 Exiting. Review 'silent_errors.log' for findings!\n");
+        console.log("\n Exiting. Review 'silent_errors.log' for findings!\n");
         break;
+
       default:
-        console.log("❌ Invalid choice. Try again.\n");
+        console.log(" Invalid choice. Try again.\n");
     }
   }
 

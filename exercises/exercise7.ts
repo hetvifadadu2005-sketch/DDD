@@ -41,7 +41,7 @@ function addMoney(a: Money, b: Money): Money {
 export function exercise7_CurrencyConfusion() {
   console.log("\n💱 Exercise 7: Currency Confusion\n");
 
-  // ❌ Case 1: Mixed units (dollars vs cents)
+  //  Case 1: Mixed units (dollars vs cents)
   try {
     const items = [
       { name: "Burger", price: createMoney(1250, "USD") }, // $12.50
@@ -60,7 +60,7 @@ export function exercise7_CurrencyConfusion() {
     });
   }
 
-  // ❌ Case 2: Invalid (decimal input instead of cents)
+  //  Case 2: Invalid (decimal input instead of cents)
   try {
     const price = createMoney(12.5, "USD"); // invalid
     console.log(price);
@@ -71,7 +71,7 @@ export function exercise7_CurrencyConfusion() {
     });
   }
 
-  // ❌ Case 3: Negative money
+  //  Case 3: Negative money
   try {
     const price = createMoney(-500, "USD");
     console.log(price);
@@ -82,7 +82,7 @@ export function exercise7_CurrencyConfusion() {
     });
   }
 
-  // ✅ Case 4: Valid calculation
+  //  Case 4: Valid calculation
   try {
     const item1 = createMoney(1000, "USD"); // $10.00
     const item2 = createMoney(2500, "USD"); // $25.00
