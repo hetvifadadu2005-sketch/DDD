@@ -1,77 +1,81 @@
 import { logError } from "./logger.js"
 
-//============================================================================
-// EXERCISE 4: Business Rule Violation - Table Capacity
+// ============================================================================
+// EXERCISE 4: Business Rule Violation (Table Capacity)
 //
-// ANTI-PATTERN: Using a plain data structure (anemic type) with no
-// invariant enforcement. Nothing prevents currentGuests > capacity or
-// negative guest counts. The type is just a bag of numbers.
+// ANTI-PATTERN: Using raw numbers allows impossible states like:
+// - More guests than capacity
+// - Negative guest count
 //
-// DDD FIX: Use an Entity with enforced invariants.
-// Unlike Value Objects (which are defined by their value), an Entity has
-// a unique identity (tableNumber) and a lifecycle. Invariants (business
-// rules that must ALWAYS be true) are enforced in the constructor and
-// in every method that mutates state.
-//
-// HINT - Entity with private constructor:
-//   class Table {
-//       private constructor(
-//           public readonly tableNumber: number,
-//           public readonly capacity: number,
-//           private _currentGuests: number,
-//       ) {}
-//
-//       static create(tableNumber: number, capacity: number): Table {
-//           if (capacity <= 0) throw new Error("Capacity must be positive")
-//           return new Table(tableNumber, capacity, 0)
-//       }
-//
-//       get currentGuests(): number { return this._currentGuests }
-//
-//       seatGuests(count: number): void {
-//           if (count <= 0) throw new Error("Guest count must be positive")
-//           if (this._currentGuests + count > this.capacity)
-//               throw new Error("Exceeds table capacity")
-//           this._currentGuests += count
-//       }
-//   }
-//
-// KEY INSIGHT: The invariant (guests <= capacity) is enforced by the Entity
-// itself. External code cannot put the Entity into an invalid state because
-// there is no public way to set _currentGuests directly.
+// DDD FIX: Enforce rules inside creation logic
 // ============================================================================
 
+type Table = {
+  tableNumber: number
+  capacity: number
+  currentGuests: number
+}
+
+function createTable(tableNumber: number, capacity: number, currentGuests: number): Table {
+  if (!Number.isInteger(capacity) || capacity <= 0) {
+    throw new Error("Capacity must be a positive integer")
+  }
+
+  if (!Number.isInteger(currentGuests)) {
+    throw new Error("Guest count must be an integer")
+  }
+
+  if (currentGuests < 0) {
+    throw new Error("Guests cannot be negative")
+  }
+
+  if (currentGuests > capacity) {
+    throw new Error("Guests exceed table capacity")
+  }
+
+  return {
+    tableNumber,
+    capacity,
+    currentGuests,
+  }
+}
+
 export function exercise4_BusinessRuleViolation() {
-	type Table = {
-		tableNumber: number
-		capacity: number
-		currentGuests: number
-	}
+  console.log("\n Exercise 4: Business Rule Violation (Table Capacity)\n")
 
-	// TODO: Replace the plain type with an Entity class that enforces
-	// capacity constraints. The constructor/factory should reject invalid
-	// states, and mutation should go through guarded methods (seatGuests).
+  //  Case 1: Over capacity
+  try {
+    const table = createTable(5, 4, 7)
+    console.log(table)
+  } catch (error) {
+    logError(4, "Table overcapacity", {
+      tableNumber: 5,
+      capacity: 4,
+      currentGuests: 7,
+      error,
+    })
+  }
 
-	const table: Table = {
-		tableNumber: 5,
-		capacity: 4,
-		currentGuests: 7, // Silent bug! Overcapacity
-	}
+  //  Case 2: Negative guests
+  try {
+    const table = createTable(3, 6, -2)
+    console.log(table)
+  } catch (error) {
+    logError(4, "Negative guest count", {
+      tableNumber: 3,
+      capacity: 6,
+      currentGuests: -2,
+      error,
+    })
+  }
 
-	logError(4, "Table overcapacity - business rule violated", {
-		table,
-		issue: "currentGuests should never exceed capacity!",
-	})
-
-	// Another violation - negative guests
-	const emptyTable: Table = {
-		tableNumber: 3,
-		capacity: 6,
-		currentGuests: -2, // Silent bug! Negative guests
-	}
-
-	logError(4, "Negative guest count - impossible in real world", {
-		table: emptyTable,
-		issue: "Guests cannot be negative!",
-	})
+  //  Case 3: Valid table
+  try {
+    const table = createTable(1, 4, 3)
+    console.log("Valid table:", table)
+  } catch (error) {
+    logError(4, "Unexpected valid case failure", {
+      error,
+    })
+  }
 }

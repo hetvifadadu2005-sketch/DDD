@@ -1,63 +1,96 @@
 import { logError } from "./logger.js"
 
-// ============================================================================
-// EXERCISE 2: Primitive Obsession - The Quantity Disaster
-//
-// ANTI-PATTERN: Using a raw `number` for quantity. Accepts zero, negatives,
-// floats (2.5 pizzas?), and absurd values (50,000 coffees).
-//
-// DDD FIX: Create a Quantity Value Object with domain constraints.
-// Business rules belong INSIDE the type, not scattered across the codebase.
-//
-// HINT - Smart Constructor pattern:
-//   type Quantity = number & { readonly __brand: unique symbol }
-//   function createQuantity(n: number): Quantity {
-//       if (!Number.isInteger(n)) throw new Error("Quantity must be a whole number")
-//       if (n <= 0) throw new Error("Quantity must be positive")
-//       if (n > 100) throw new Error("Quantity exceeds maximum per order")
-//       return n as Quantity
-//   }
-//
-// KEY INSIGHT: The upper bound (100) is a business rule, not an arbitrary
-// limit. In DDD, domain experts define these constraints. Your code should
-// make them explicit and impossible to bypass.
-// ============================================================================
+// ==========================
+// Value Object: Quantity
+// ==========================
+type Quantity = number & { readonly __brand: unique symbol }
 
+function createQuantity(value: number): Quantity {
+  if (!Number.isInteger(value)) {
+    throw new Error("Quantity must be an integer")
+  }
+
+  if (value <= 0) {
+    throw new Error("Quantity must be positive")
+  }
+
+  if (value > 1000) {
+    throw new Error("Quantity too large")
+  }
+
+  return value as Quantity
+}
+
+// ==========================
+// REQUIRED EXPORT NAME (IMPORTANT)
+// ==========================
 export function exercise2_PrimitiveQuantity() {
-	type Order = {
-		itemName: string
-		quantity: number // Could be 0, negative, or absurdly high!
-		pricePerUnit: number
-	}
+  console.log("\n Exercise 2: Primitive Quantity Problem\n")
 
-	const order: Order = {
-		itemName: "Pizza",
-		quantity: -3, // Silent bug! Negative quantity
-		pricePerUnit: 15,
-	}
+  //  Negative quantity
+  try {
+    const order = {
+      itemName: "Pizza",
+      quantity: createQuantity(-3),
+      pricePerUnit: 15,
+    }
 
-	// TODO: Replace `number` with a Quantity branded type.
-	// Both of the bugs below should become impossible:
-	//   quantity: -3       // <-- negative
-	//   quantity: 50000    // <-- exceeds business limit
+    console.log(order)
+  } catch (error) {
+    logError(2, "Negative quantity detected", {
+      item: "Pizza",
+      quantity: -3,
+      error,
+    })
+  }
 
-	const total = order.quantity * order.pricePerUnit
-	logError(2, "Negative quantity allowed - restaurant owes customer money?", {
-		order,
-		calculatedTotal: total,
-		issue: "Quantity should be a positive integer!",
-	})
+  //  Too large quantity
+  try {
+    const order = {
+      itemName: "Coffee",
+      quantity: createQuantity(50000),
+      pricePerUnit: 3,
+    }
 
-	// Another silent bug - absurd quantity
-	const bulkOrder: Order = {
-		itemName: "Coffee",
-		quantity: 50000, // Silent bug! Unrealistic quantity
-		pricePerUnit: 3,
-	}
+    console.log(order)
+  } catch (error) {
+    logError(2, "Excessive quantity detected", {
+      item: "Coffee",
+      quantity: 50000,
+      error,
+    })
+  }
 
-	logError(2, "Absurd quantity accepted without validation", {
-		order: bulkOrder,
-		calculatedTotal: bulkOrder.quantity * bulkOrder.pricePerUnit,
-		issue: "Should we really accept an order for 50,000 coffees?",
-	})
+  //  Decimal quantity
+  try {
+    const order = {
+      itemName: "Burger",
+      quantity: createQuantity(2.5),
+      pricePerUnit: 10,
+    }
+
+    console.log(order)
+  } catch (error) {
+    logError(2, "Decimal quantity not allowed", {
+      item: "Burger",
+      quantity: 2.5,
+      error,
+    })
+  }
+
+  //  Valid case
+  try {
+    const order = {
+      itemName: "Sandwich",
+      quantity: createQuantity(2),
+      pricePerUnit: 8,
+    }
+
+    const total = order.quantity * order.pricePerUnit
+
+    console.log("Valid order:", order)
+    console.log("Total:", total)
+  } catch (error) {
+    logError(2, "Unexpected error in valid case", error)
+  }
 }

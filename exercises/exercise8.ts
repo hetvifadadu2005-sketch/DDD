@@ -1,61 +1,77 @@
 import { logError } from "./logger.js"
 
-//============================================================================
-// EXERCISE 8: The Email Validation Gap
+// ============================================================================
+// EXERCISE 8: Email Validation Gap
 //
-// ANTI-PATTERN: Using `string` for email. TypeScript's type system cannot
-// distinguish "alice@example.com" from "not-an-email" -- they're both strings.
-// Every invalid format silently passes through.
+// ANTI-PATTERN: Using raw strings for emails allows:
+// - Invalid formats
+// - Empty emails
 //
-// DDD FIX: Apply the "Parse, Don't Validate" principle.
-// Instead of validating a string and hoping callers remember to check,
-// parse it into a domain type. Once you have an `Email`, it is guaranteed
-// valid -- no further checking needed anywhere in the codebase.
-//
-// HINT:
-//   type Email = string & { readonly __brand: unique symbol }
-//
-//   function parseEmail(raw: string): Email {
-//       const trimmed = raw.trim()
-//       if (trimmed.length === 0) throw new Error("Email cannot be empty")
-//       // Basic structural check: local@domain.tld
-//       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed))
-//           throw new Error(`Invalid email format: "${raw}"`)
-//       return trimmed.toLowerCase() as Email
-//   }
-//
-// KEY INSIGHT - "Parse, Don't Validate":
-//   - Validation checks a value and returns boolean -> caller can ignore it.
-//   - Parsing converts raw input into a strong type or throws -> impossible
-//     to have an invalid Email in the system.
-//   - This is a core DDD principle: push validation to the boundary of
-//     your system (user input, API responses) and work with guaranteed-valid
-//     types everywhere else.
+// DDD FIX: Create an Email Value Object with validation
 // ============================================================================
 
-export function exercise8_EmailValidation() {
-	type Customer = {
-		name: string
-		email: string
-	}
+type Email = string & { readonly __brand: unique symbol }
 
-	// TODO: Replace `string` with a branded Email type backed by parseEmail().
-	// After this change, constructing a Customer with an invalid email will
-	// throw at runtime, and the type system prevents passing raw strings
-	// where an Email is expected.
+function createEmail(value: string): Email {
+  if (!value || value.trim() === "") {
+    throw new Error("Email cannot be empty")
+  }
 
-	// All these pass TypeScript checking
-	const customers: Customer[] = [
-		{ name: "Alice", email: "alice@example.com" }, // Valid
-		{ name: "Bob", email: "not-an-email" }, // Silent bug!
-		{ name: "Charlie", email: "charlie@@double.com" }, // Silent bug!
-		{ name: "Diana", email: "@no-local-part.com" }, // Silent bug!
-		{ name: "Eve", email: "eve@" }, // Silent bug!
-		{ name: "Frank", email: " " }, // Silent bug! Just whitespace
-	]
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-	logError(8, "Invalid emails accepted - no domain validation", {
-		customers,
-		issue: "Email is just a string - no validation of email format!",
-	})
+  if (!emailRegex.test(value)) {
+    throw new Error("Invalid email format")
+  }
+
+  return value as Email
+}
+
+export function exercise8_EmailValidationGap() {
+  console.log("\n Exercise 8: Email Validation Gap\n")
+
+  //  Case 1: Invalid emails
+  try {
+    const customers = [
+      { name: "Alice", email: createEmail("alice@example.com") },
+      { name: "Bob", email: createEmail("not-an-email") },
+      { name: "Charlie", email: createEmail("charlie@@double.com") },
+      { name: "Diana", email: createEmail("@no-local-part.com") },
+      { name: "Eve", email: createEmail("eve@") },
+      { name: "Frank", email: createEmail(" ") },
+    ]
+
+    console.log(customers)
+  } catch (error) {
+    logError(8, "Invalid email detected", {
+      error,
+    })
+  }
+
+  //  Case 2: Empty email
+  try {
+    const customer = {
+      name: "Ghost",
+      email: createEmail(""),
+    }
+
+    console.log(customer)
+  } catch (error) {
+    logError(8, "Empty email not allowed", {
+      email: "",
+      error,
+    })
+  }
+
+  //  Case 3: Valid emails
+  try {
+    const customers = [
+      { name: "Valid User", email: createEmail("valid@example.com") },
+    ]
+
+    console.log("Valid customers:", customers)
+  } catch (error) {
+    logError(8, "Unexpected valid case failure", {
+      error,
+    })
+  }
 }

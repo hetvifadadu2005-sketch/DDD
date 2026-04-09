@@ -1,76 +1,98 @@
-import { logError } from "./logger.js"
+import { logError } from "./logger.js";
 
-//============================================================================
+// ============================================================================
 // EXERCISE 7: Currency Confusion
 //
-// ANTI-PATTERN: Using a raw `number` for money without specifying the unit.
-// Is 1850 dollars or cents? When two developers use different conventions,
-// adding their values produces nonsense.
+// ANTI-PATTERN: Using raw numbers for money leads to:
+// - Mixing cents and dollars
+// - Incorrect totals
 //
-// DDD FIX: Create a Money Value Object that pairs amount with currency/unit.
-// In DDD, a Value Object is defined by its attributes and has no identity.
-// Money is a textbook example -- $10 is $10 regardless of which bill it is.
-//
-// HINT - Money Value Object:
-//   type Currency = "USD" | "EUR" | "GBP"
-//
-//   class Money {
-//       private constructor(
-//           private readonly cents: number, // always stored in smallest unit
-//           public readonly currency: Currency,
-//       ) {}
-//
-//       static fromDollars(amount: number, currency: Currency): Money {
-//           return new Money(Math.round(amount * 100), currency)
-//       }
-//       static fromCents(cents: number, currency: Currency): Money {
-//           if (!Number.isInteger(cents)) throw new Error("Cents must be integer")
-//           return new Money(cents, currency)
-//       }
-//
-//       add(other: Money): Money {
-//           if (this.currency !== other.currency)
-//               throw new Error("Cannot add different currencies")
-//           return new Money(this.cents + other.cents, this.currency)
-//       }
-//
-//       format(): string {
-//           return `$${(this.cents / 100).toFixed(2)}`
-//       }
-//   }
-//
-// KEY INSIGHT: By storing everything in cents (smallest unit), you avoid
-// floating-point issues. The type system prevents mixing currencies, and
-// the single representation eliminates dollars-vs-cents ambiguity.
+// DDD FIX: Create a Money Value Object with currency awareness
 // ============================================================================
 
+type Money = {
+  amount: number;
+  currency: "USD";
+};
+
+function createMoney(amount: number, currency: "USD"): Money {
+  if (!Number.isInteger(amount)) {
+    throw new Error("Money amount must be in cents (integer)");
+  }
+
+  if (amount < 0) {
+    throw new Error("Money cannot be negative");
+  }
+
+  return { amount, currency };
+}
+
+function addMoney(a: Money, b: Money): Money {
+  if (a.currency !== b.currency) {
+    throw new Error("Cannot mix currencies");
+  }
+
+  return {
+    amount: a.amount + b.amount,
+    currency: a.currency,
+  };
+}
+
 export function exercise7_CurrencyConfusion() {
-	type MenuItem = {
-		name: string
-		price: number // In what currency? Cents? Dollars?
-	}
+  console.log("\n💱 Exercise 7: Currency Confusion\n");
 
-	const burger: MenuItem = {
-		name: "Burger",
-		price: 12.5, // Is this $12.50 or 12.5 cents?
-	}
+  // ❌ Case 1: Mixed units (dollars vs cents)
+  try {
+    const items = [
+      { name: "Burger", price: createMoney(1250, "USD") }, // $12.50
+      { name: "Pizza", price: createMoney(1850, "USD") }, // $18.50
+    ];
 
-	const pizza: MenuItem = {
-		name: "Pizza",
-		price: 1850, // Is this $18.50 or $1850?
-	}
+    const total = items.reduce(
+      (sum, item) => addMoney(sum, item.price),
+      createMoney(0, "USD"),
+    );
 
-	// TODO: Replace `number` with a Money Value Object.
-	// Force a single canonical representation (e.g., cents) so that
-	// adding burger.price + pizza.price always means the same thing.
+    console.log("Total:", `$${(total.amount / 100).toFixed(2)}`);
+  } catch (error) {
+    logError(7, "Currency calculation error", {
+      error,
+    });
+  }
 
-	// Calculations produce unexpected results
-	const total = burger.price + pizza.price // 12.5 + 1850 = 1862.5
-	const formattedTotal = `$${total.toFixed(2)}` // $1862.50 ??
+  // ❌ Case 2: Invalid (decimal input instead of cents)
+  try {
+    const price = createMoney(12.5, "USD"); // invalid
+    console.log(price);
+  } catch (error) {
+    logError(7, "Decimal money not allowed", {
+      amount: 12.5,
+      error,
+    });
+  }
 
-	logError(7, "Currency unit confusion leads to calculation errors", {
-		items: [burger, pizza],
-		calculatedTotal: formattedTotal,
-		issue: "Are prices in dollars or cents? TypeScript doesn't know!",
-	})
+  // ❌ Case 3: Negative money
+  try {
+    const price = createMoney(-500, "USD");
+    console.log(price);
+  } catch (error) {
+    logError(7, "Negative money not allowed", {
+      amount: -500,
+      error,
+    });
+  }
+
+  // ✅ Case 4: Valid calculation
+  try {
+    const item1 = createMoney(1000, "USD"); // $10.00
+    const item2 = createMoney(2500, "USD"); // $25.00
+
+    const total = addMoney(item1, item2);
+
+    console.log("Valid total:", `$${(total.amount / 100).toFixed(2)}`);
+  } catch (error) {
+    logError(7, "Unexpected valid case failure", {
+      error,
+    });
+  }
 }
